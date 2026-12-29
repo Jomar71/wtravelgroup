@@ -8,13 +8,16 @@ import { ArrowRight, MessageCircle, Trash2 } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { formatCurrency, formatDateEs } from "@/lib/quote";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { isStaticExport } from "@/lib/static";
 
 export function CartClient({
   whatsapp,
   depositPercent,
+  paymentLinks,
 }: {
   whatsapp: string;
   depositPercent: number;
+  paymentLinks: Record<string, string>;
 }) {
   const router = useRouter();
   const { items, hydrated, removeItem, clearCart, total, depositTotal } = useCart();
@@ -22,6 +25,19 @@ export function CartClient({
   const [error, setError] = useState<string | null>(null);
 
   async function separate(itemId: string, slug: string, date: string, adults: number, children: number, mode: "deposit" | "full") {
+    if (isStaticExport) {
+      const link = paymentLinks[slug];
+      if (link) {
+        window.open(link, "_blank", "noopener,noreferrer");
+      } else {
+        const item = items.find((entry) => entry.id === itemId);
+        const message = item
+          ? `Hola W Travel Global Group, quiero separar ${item.name} para ${formatDateEs(item.date)}, ${item.adults} adultos${item.children > 0 ? ` y ${item.children} niños` : ""}. Total ${formatCurrency(item.total)}, abono ${formatCurrency(item.deposit)} (${depositPercent}%). ¿Me confirman disponibilidad?`
+          : "Hola W Travel Global Group, quiero separar un plan de mi carrito.";
+        window.open(buildWhatsAppUrl(whatsapp, message), "_blank", "noopener,noreferrer");
+      }
+      return;
+    }
     setLoadingId(itemId);
     setError(null);
     try {

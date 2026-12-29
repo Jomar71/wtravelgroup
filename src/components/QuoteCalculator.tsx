@@ -6,6 +6,7 @@ import { Check, MessageCircle, Minus, Plus, ShoppingBag, Sparkles } from "lucide
 import { useCart } from "./CartProvider";
 import { calculateQuote, formatCurrency, formatDateEs } from "@/lib/quote";
 import { buildQuoteWhatsAppUrl } from "@/lib/whatsapp";
+import { isStaticExport } from "@/lib/static";
 import type { Destination, PaymentProvider } from "@/lib/types";
 
 interface QuoteCalculatorProps {
@@ -75,6 +76,16 @@ export function QuoteCalculator({
   }
 
   async function requestPaymentLink(mode: "deposit" | "full") {
+    if (isStaticExport) {
+      if (destination.paymentLink) {
+        window.open(destination.paymentLink, "_blank", "noopener,noreferrer");
+        notify("Enlace de pago directo abierto en una pestaña nueva.");
+      } else {
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        notify("WhatsApp abierto para confirmar tu reserva con nuestro equipo.");
+      }
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch("/api/payments/link", {
@@ -230,7 +241,7 @@ export function QuoteCalculator({
           disabled={loading}
           className="w-full border border-white/15 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-pearl transition-colors hover:border-gold/60 hover:text-gold-light disabled:opacity-50"
         >
-          {loading ? "Generando enlace..." : `Separar / Reservar ahora · ${formatCurrency(breakdown.deposit)}`}
+          {loading ? "Generando enlace..." : isStaticExport ? `Separar / Reservar · ${formatCurrency(breakdown.deposit)}` : `Separar / Reservar ahora · ${formatCurrency(breakdown.deposit)}`}
         </button>
         <button
           type="button"
@@ -238,16 +249,24 @@ export function QuoteCalculator({
           disabled={loading}
           className="w-full py-1.5 text-[10px] uppercase tracking-[0.16em] text-pearl/55 underline decoration-gold/40 underline-offset-4 hover:text-gold-light disabled:opacity-50"
         >
-          Generar link de pago directo (pago total)
+          {isStaticExport ? "Pagar en enlace directo" : "Generar link de pago directo (pago total)"}
         </button>
       </div>
 
-      {provider === "manual" && !destination.paymentLink && (
+      {isStaticExport ? (
         <p className="mt-4 text-[10px] leading-5 text-pearl/45">
-          Sin pasarela configurada: al separar podrás confirmar el abono por WhatsApp con nuestro
-          equipo. Configura Wompi, Mercado Pago o Stripe en el panel admin para habilitar cobro
-          automático.
+          {destination.paymentLink
+            ? "El enlace directo abre la pasarela configurada para este plan; también puedes cotizar por WhatsApp."
+            : "Sin pasarela en este sitio estático: confirma tu abono y disponibilidad directamente por WhatsApp."}
         </p>
+      ) : (
+        provider === "manual" && !destination.paymentLink && (
+          <p className="mt-4 text-[10px] leading-5 text-pearl/45">
+            Sin pasarela configurada: al separar podrás confirmar el abono por WhatsApp con nuestro
+            equipo. Configura Wompi, Mercado Pago o Stripe en el panel admin para habilitar cobro
+            automático.
+          </p>
+        )
       )}
 
       {feedback && (

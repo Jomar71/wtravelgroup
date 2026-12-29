@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone, Clock } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { basePath, isStaticExport } from "@/lib/static";
 import type { SiteContent } from "@/lib/types";
 
 export function Footer({ content }: { content: SiteContent }) {
@@ -12,7 +13,7 @@ export function Footer({ content }: { content: SiteContent }) {
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
             <Image
-              src="/logo-oficial-transparente.png"
+              src={`${basePath}/logo-oficial-transparente.png`}
               alt="Logo oficial W Travel Global Group"
               width={56}
               height={53}
@@ -52,11 +53,13 @@ export function Footer({ content }: { content: SiteContent }) {
                 Destinos destacados
               </Link>
             </li>
-            <li>
-              <Link href="/admin" className="text-xs text-pearl/50 hover:text-gold-light">
-                Panel administrativo
-              </Link>
-            </li>
+            {!isStaticExport && (
+              <li>
+                <Link href="/admin" className="text-xs text-pearl/50 hover:text-gold-light">
+                  Panel administrativo
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
 

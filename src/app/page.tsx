@@ -8,6 +8,7 @@ import { Reveal } from "@/components/Reveal";
 import { getSiteContent } from "@/lib/content";
 import { travelAgencyJsonLd } from "@/lib/seo";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { basePath } from "@/lib/static";
 import { ServiceIcon } from "@/components/ServiceIcon";
 
 export default async function HomePage() {
@@ -36,7 +37,7 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <div className="mb-8 inline-flex items-center gap-3 rounded-sm border border-gold/40 bg-obsidian/60 px-4 py-2 glass-panel">
-              <Image src="/logo-oficial-transparente.png" alt="" width={34} height={32} className="h-7 w-7 object-contain" />
+              <Image src={`${basePath}/logo-oficial-transparente.png`} alt="" width={34} height={32} className="h-7 w-7 object-contain" />
               <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold-light">
                 {content.hero.eyebrow}
               </span>

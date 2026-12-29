@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { basePath } from "@/lib/static";
 import { useCart } from "./CartProvider";
 
 interface NavbarProps {
@@ -44,7 +45,7 @@ export function Navbar({ brandName, whatsapp }: NavbarProps) {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label={`${brandName} — Inicio`}>
           <Image
-            src="/logo-oficial-transparente.png"
+            src={`${basePath}/logo-oficial-transparente.png`}
             alt="Logo oficial W Travel Global Group"
             width={52}
             height={50}

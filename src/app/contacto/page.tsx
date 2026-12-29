@@ -38,7 +38,7 @@ export default async function ContactoPage() {
 
       <section className="py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_400px] lg:px-8">
-          <ContactForm interests={interests} />
+          <ContactForm interests={interests} whatsapp={content.brand.whatsapp} />
 
           <aside className="space-y-6">
             <div className="gold-frame rounded-sm p-6">

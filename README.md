@@ -61,6 +61,19 @@ Ver `.env.example`:
 
 > Nota de persistencia: el CMS basado en archivos requiere un filesystem persistente (VPS, contenedor con volumen, o plataforma con almacenamiento persistente). Para despliegue 100% serverless/edge con múltiples instancias, migra `getSiteContent`/`saveSiteContent` y `orders.ts` a Supabase o Prisma + PostgreSQL; las interfaces y el esquema Zod ya están separados en `src/lib/`.
 
+## Despliegue en GitHub Pages (estático)
+
+El workflow `.github/workflows/deploy-pages.yml` compila la app como sitio estático (`output: "export"` con `basePath=/wtravelgroup`) y publica `out/` en GitHub Pages en cada push a `main`.
+
+1. En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions** (si está en *Deploy from a branch*, Pages sirve el `README.md` y la app no carga).
+2. Para cambiar el WhatsApp sin tocar código, crea en **Settings → Secrets and variables → Actions → Variables**:
+   - `NEXT_PUBLIC_WHATSAPP_NUMBER` (E.164, ej. `+573001234567`).
+   - `NEXT_PUBLIC_SITE_URL` (por defecto `https://jomar71.github.io/wtravelgroup`).
+   - `WTGG_BASE_PATH` (por defecto `/wtravelgroup`; usa `/` si publicas en un dominio propio en la raíz).
+3. Para editar precios, fechas o textos, modifica `data/site.json` en `main` y haz push; el workflow regenera el sitio.
+
+**Limitación de GitHub Pages:** es hosting solo estático, por lo que `/admin`, `/checkout`, `/api/*` y los webhooks no están disponibles allí. En la versión estática, el formulario de contacto, la separación de reservas y el carrito funcionan generando mensajes de WhatsApp o abriendo el **Link de Pago Directo** configurado en `data/site.json`. Para el panel CMS y cobros automáticos, despliega la app completa en Vercel/VPS con `npm run build && npm run start`.
+
 ## Gestión sin código (`/admin`)
 
 - **General y pagos:** eslogan, WhatsApp oficial, teléfonos, correo, dirección, proveedor, porcentaje de abono e instrucciones de pago, textos del hero.
@@ -86,6 +99,7 @@ tests/                         Pruebas unitarias de cotización, WhatsApp y pago
 public/Logo Oficial.png         Logo oficial del cliente (fuente original)
 public/logo-oficial-transparente.png  Recorte con fondo transparente usado en UI
 src/app/icon.png                Favicon 512x512 derivado del logo oficial
+.github/workflows/deploy-pages.yml  Build estático + despliegue en GitHub Pages
 ```
 
 ## Imágenes

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Check, Send } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { isStaticExport } from "@/lib/static";
 
-export function ContactForm({ interests }: { interests: string[] }) {
+export function ContactForm({ interests, whatsapp }: { interests: string[]; whatsapp: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
@@ -14,6 +16,21 @@ export function ContactForm({ interests }: { interests: string[] }) {
     setError(null);
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+
+    if (isStaticExport) {
+      const message = [
+        "Hola W Travel Global Group, quiero enviar esta solicitud de viaje:",
+        `Nombre: ${data.name}`,
+        `Correo: ${data.email}`,
+        `Teléfono: ${data.phone}`,
+        `Interés: ${data.interest}`,
+        `Mensaje: ${data.message}`,
+      ].join("\n");
+      setWhatsappUrl(buildWhatsAppUrl(whatsapp, message));
+      setStatus("success");
+      form.reset();
+      return;
+    }
 
     try {
       const response = await fetch("/api/contact", {
@@ -89,10 +106,12 @@ export function ContactForm({ interests }: { interests: string[] }) {
       {status === "success" && (
         <div role="status" className="rounded-sm border border-gold/40 bg-gold/10 p-4 text-xs text-gold-light">
           <p className="flex items-center gap-2 font-semibold">
-            <Check size={15} aria-hidden="true" /> Mensaje registrado correctamente.
+            <Check size={15} aria-hidden="true" /> {isStaticExport ? "Solicitud lista para enviar." : "Mensaje registrado correctamente."}
           </p>
           <p className="mt-1 text-pearl/75">
-            Para respuesta inmediata, envíalo también por WhatsApp con un clic.
+            {isStaticExport
+              ? "Presiona el botón para enviarlo por WhatsApp y recibir respuesta inmediata."
+              : "Para respuesta inmediata, envíalo también por WhatsApp con un clic."}
           </p>
           {whatsappUrl && (
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn-gold mt-3 !py-2.5">
