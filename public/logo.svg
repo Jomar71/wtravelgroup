@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-label="W Travel Global Group — Tu puente hacia el mundo">
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#997A00"/>
+      <stop offset="45%" stop-color="#D4AF37"/>
+      <stop offset="72%" stop-color="#F3E5AB"/>
+      <stop offset="100%" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8, 8) scale(0.28)">
+    <circle cx="256" cy="256" r="228" fill="#050505" stroke="url(#gold)" stroke-width="7"/>
+    <circle cx="256" cy="256" r="208" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="4 10"/>
+    <circle cx="256" cy="256" r="118" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <ellipse cx="256" cy="256" rx="56" ry="118" fill="none" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M140 256h232M156 204c48 18 152 18 200 0M156 308c48-18 152-18 200 0" stroke="url(#gold)" stroke-width="3" fill="none"/>
+    <path d="M150 198l-64-36c22 42 46 66 76 78-34 12-58 34-78 76l66-36" fill="url(#gold)"/>
+    <path d="M362 198l64-36c-22 42-46 66-76 78 34 12 58 34 78 76l-66-36" fill="url(#gold)"/>
+    <path d="M164 216l34 96 36-72 24 72 34-96" fill="none" stroke="url(#gold)" stroke-width="18"/>
+    <path d="M256 126l10 22 24 4-17 16 4 24-21-11-21 11 4-24-17-16 24-4z" fill="url(#gold)"/>
+  </g>
+  <text x="164" y="76" font-family="Georgia, serif" font-size="52" font-weight="700" letter-spacing="10" fill="url(#gold)">W TRAVEL</text>
+  <text x="166" y="108" font-family="Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="8" fill="#E0E0E0">GLOBAL GROUP</text>
+  <line x1="166" y1="122" x2="610" y2="122" stroke="url(#gold)" stroke-width="1.2"/>
+  <text x="166" y="142" font-family="Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="4.5" fill="#D4AF37">TU PUENTE HACIA EL MUNDO</text>
+</svg>

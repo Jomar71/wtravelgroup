@@ -1,0 +1,334 @@
+{
+  "brand": {
+    "name": "W Travel Global Group",
+    "legalName": "W Travel Global Group S.A.S.",
+    "slogan": "TU PUENTE HACIA EL MUNDO",
+    "whatsapp": "+573001234567",
+    "phones": [
+      { "label": "Oficina principal · Bogotá", "number": "+57 601 555 0148" },
+      { "label": "Atención VIP · Móvil", "number": "+57 300 123 4567" }
+    ],
+    "email": "hola@wtravelglobalgroup.com",
+    "address": "Bogotá, Colombia · Atención virtual y presencial con cita previa",
+    "hours": "Lunes a sábado, 8:30 a.m. – 6:30 p.m. (COT)"
+  },
+  "hero": {
+    "eyebrow": "AGENCIA DE VIAJES · TURISMO · MIGRACIÓN · NEGOCIOS",
+    "title": "TU PUENTE HACIA EL MUNDO",
+    "subtitle": "Diseñamos viajes con precisión, cuidado y elegancia. Desde escapadas de playa en el Caribe colombiano hasta gestiones migratorias y agendas ejecutivas sin fronteras.",
+    "image": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=2000&q=85",
+    "imageAlt": "Paisaje de montaña y lago al amanecer que invita a viajar"
+  },
+  "services": [
+    {
+      "id": "turismo",
+      "title": "Turismo Internacional",
+      "shortTitle": "Turismo",
+      "description": "Circuitos nacionales e internacionales curados con alojamiento, traslados y experiencias auténticas para parejas, familias y grupos.",
+      "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80",
+      "imageAlt": "Playa tropical de aguas turquesas y arena blanca",
+      "highlights": ["Paquetes llave en mano", "Grupos y viajes privados", "Asistencia 24/7"],
+      "icon": "globe"
+    },
+    {
+      "id": "migratorios",
+      "title": "Servicios Migratorios",
+      "shortTitle": "Migratorios",
+      "description": "Acompañamiento documental y trámites de visas, permisos de residencia y regularización con rigor jurídico y seguimiento personalizado.",
+      "image": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80",
+      "imageAlt": "Vista del planeta Tierra desde el espacio con luces de ciudades",
+      "highlights": ["Visas y residencias", "Revisión documental", "Seguimiento de expediente"],
+      "icon": "passport"
+    },
+    {
+      "id": "ejecutivos",
+      "title": "Viajes Ejecutivos",
+      "shortTitle": "Ejecutivos",
+      "description": "Logística de vuelos, hospedaje corporativo, salas de reuniones y traslados puntuales para que cada jornada rinda al máximo.",
+      "image": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=80",
+      "imageAlt": "Ala de avión sobre el cielo al atardecer",
+      "highlights": ["Gestión de agendas", "Tarifas corporativas", "Atención prioritaria"],
+      "icon": "plane"
+    },
+    {
+      "id": "negocios",
+      "title": "Negocios sin Fronteras",
+      "shortTitle": "Negocios",
+      "description": "Misiones comerciales, ferias internacionales y expansión de mercado: conectamos su empresa con oportunidades en el mundo.",
+      "image": "https://images.unsplash.com/photo-1553729459-efe14ef6055d?auto=format&fit=crop&w=1000&q=80",
+      "imageAlt": "Reunión de negocios internacionales en una oficina moderna",
+      "highlights": ["Misiones comerciales", "Ferias y congresos", "Networking estratégico"],
+      "icon": "briefcase"
+    }
+  ],
+  "destinations": [
+    {
+      "slug": "rincon-del-mar-sucre",
+      "name": "Rincón del Mar, Sucre",
+      "region": "Caribe colombiano · Sucre",
+      "country": "Colombia",
+      "category": "Playa y descanso",
+      "tagline": "El Caribe sereno para desconectar y compartir",
+      "summary": "Aguas cálidas, manglares, cabañas frente al mar y una rutina diseñada para que parejas y familias disfruten sin preocupaciones. Incluye alojamiento, traslados y experiencias costeras con acompañamiento W Travel Global Group.",
+      "profile": "Parejas y familias",
+      "focus": "Playa, descanso, alojamiento y traslado",
+      "durationDays": 4,
+      "durationLabel": "4 días / 3 noches",
+      "heroImage": "https://images.unsplash.com/photo-1540202404-a2f29016b523?auto=format&fit=crop&w=1800&q=85",
+      "heroAlt": "Playa de arena blanca y palmeras en el Caribe colombiano",
+      "priceAdult": 1290000,
+      "priceChild": 890000,
+      "childMaxAge": 11,
+      "groupRate": {
+        "minTravelers": 6,
+        "pricePerPerson": 1150000,
+        "label": "Tarifa grupal desde 6 adultos"
+      },
+      "availableDates": [
+        "2027-01-15",
+        "2027-02-12",
+        "2027-03-19",
+        "2027-04-16",
+        "2027-05-21",
+        "2027-06-18",
+        "2027-07-16",
+        "2027-08-20"
+      ],
+      "inclusions": [
+        "Alojamiento 3 noches en hotel boutique o cabaña frente al mar (habitación doble)",
+        "Traslado ida y vuelta desde aeropuerto Las Brujas (Corozal) o Santa Marta hasta Rincón del Mar",
+        "Desayuno diario tipo americano o criollo",
+        "Tour guiado de manglares y senderos costeros",
+        "Tiempo libre en playa con sillas y sombrillas",
+        "Asistencia W Travel Global Group 24/7 durante el viaje"
+      ],
+      "exclusions": [
+        "Tiquetes aéreos hacia Corozal, Sincelejo o Santa Marta",
+        "Almuerzos y cenas (recomendaciones gastronómicas incluidas)",
+        "Excursiones opcionales: Archipiélago de San Bernardo, paseo en catamarán o quad",
+        "Seguro de viaje y gastos personales",
+        "Impuestos locales o tasas turísticas no incluidas en el paquete"
+      ],
+      "conditions": [
+        {
+          "title": "Temporada y clima",
+          "description": "Temperatura promedio de 27 °C a 32 °C. La temporada seca va de diciembre a abril; en temporada de lluvias los traslados pueden ajustarse por condiciones climáticas."
+        },
+        {
+          "title": "Reservas y abono",
+          "description": "Se confirma con un abono del 40% del total. El saldo debe cancelarse mínimo 15 días antes de la fecha de salida."
+        },
+        {
+          "title": "Niños",
+          "description": "Tarifa infantil aplica para menores de 12 años acompañados de un adulto, sujeta a disponibilidad de cama adicional."
+        }
+      ],
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Llegada al Caribe y traslado a Rincón del Mar",
+          "description": "Recepción en el aeropuerto, traslado privado a la costa y check-in. Tarde de orientación y atardecer frente al mar.",
+          "activities": [
+            "Recogida en aeropuerto Las Brujas (Corozal) o Santa Marta",
+            "Traslado cómodo con chofer asignado",
+            "Check-in y bienvenida con bebida refrescante",
+            "Caminata de reconocimiento por el pueblo y la playa"
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Manglares, snorkel y descanso en playa",
+          "description": "Mañana de exploración del ecosistema costero y tarde libre para disfrutar del mar a su ritmo.",
+          "activities": [
+            "Desayuno incluido en el alojamiento",
+            "Recorrido guiado por el bosque de manglares",
+            "Tiempo de baño y sesión introductoria de snorkel",
+            "Tarde libre en hamacas y atardecer en el malecón"
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Día de experiencia caribeña (opcional) o descanso total",
+          "description": "Elija entre un paseo opcional al Archipiélago de San Bernardo o un día completo de relax con servi-bar y cocina local.",
+          "activities": [
+            "Desayuno incluido",
+            "Opción A: tour opcional a Isla Tintipán / Santa Cruz del Islote",
+            "Opción B: día libre en playa con recomendaciones gastronómicas",
+            "Cena de despedida opcional con música en vivo"
+          ]
+        },
+        {
+          "day": 4,
+          "title": "Desayuno, cierre y traslado de regreso",
+          "description": "Última mañana tranquila antes del check-out y traslado al aeropuerto para continuar su viaje.",
+          "activities": [
+            "Desayuno incluido",
+            "Check-out y acompañamiento en equipaje",
+            "Traslado de regreso al aeropuerto",
+            "Encuesta de satisfacción y cierre de asistencia"
+          ]
+        }
+      ],
+      "gallery": [
+        {
+          "url": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Playa de arena blanca con mar turquesa en Rincón del Mar"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Orilla del mar con palmeras y aguas tranquilas"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Olas del Caribe rompiendo en la costa"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1520454974749-611b7248ffdb?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Atardecer dorado sobre el mar Caribe"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Cabañas costeras y paisaje tropical de descanso"
+        }
+      ],
+      "paymentLink": "",
+      "featured": true,
+      "seoTitle": "Viajes a Rincón del Mar Sucre | Paquete 4 Días W Travel Global Group",
+      "seoDescription": "Paquete todo incluido a Rincón del Mar, Sucre: alojamiento frente al mar, traslados, desayunos y tour de manglares. Precios por persona, fechas disponibles y cotización inmediata.",
+      "keywords": ["viajes a Rincón del Mar Sucre", "paquete Rincón del Mar", "playa Sucre", "vacaciones Caribe colombiano"]
+    },
+    {
+      "slug": "desierto-de-la-tatacoa-huila",
+      "name": "Desierto de la Tatacoa, Huila",
+      "region": "Alto Magdalena · Huila",
+      "country": "Colombia",
+      "category": "Naturaleza y astronomía",
+      "tagline": "Cielo estrellado, laberintos de barro y aventura compartida",
+      "summary": "Un paisaje lunar a pocas horas de Neiva: senderos entre formaciones arcillosas, aguas termales y una de las mejores observaciones astronómicas del país. Plan diseñado para amantes de la naturaleza y grupos que buscan una experiencia auténtica.",
+      "profile": "Naturaleza y grupos",
+      "focus": "Senderos, experiencia astronómica y condiciones del plan",
+      "durationDays": 3,
+      "durationLabel": "3 días / 2 noches",
+      "heroImage": "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1800&q=85",
+      "heroAlt": "Formaciones rocosas del desierto bajo luz dorada",
+      "priceAdult": 780000,
+      "priceChild": 520000,
+      "childMaxAge": 11,
+      "groupRate": {
+        "minTravelers": 6,
+        "pricePerPerson": 690000,
+        "label": "Tarifa grupal desde 6 viajeros"
+      },
+      "availableDates": [
+        "2027-01-22",
+        "2027-02-19",
+        "2027-03-12",
+        "2027-04-09",
+        "2027-05-14",
+        "2027-06-11",
+        "2027-07-09",
+        "2027-08-13"
+      ],
+      "inclusions": [
+        "Traslado ida y vuelta Neiva – Cusco (Tatacoa) – Neiva en vehículo 4x4",
+        "Alojamiento 2 noches en posada rural con habitación privada",
+        "Desayunos diarios y agua de botella durante los traslados",
+        "Guía local certificado para senderos e interpretación natural",
+        "Sesión nocturna de astronomía con guía y telescopio (sujeta a clima)",
+        "Asistencia W Travel Global Group durante todo el plan"
+      ],
+      "exclusions": [
+        "Tiquetes aéreos hacia Neiva",
+        "Almuerzos y cenas (opciones locales disponibles en Cusco y Villa de Oro)",
+        "Entrada a balnearios de aguas termales y atractivos privados",
+        "Seguro de viaje, linternas y equipo personal de caminata",
+        "Propinas y gastos personales"
+      ],
+      "conditions": [
+        {
+          "title": "Clima extremo",
+          "description": "Días soleados entre 28 °C y 38 °C; noches frescas de 16 °C a 20 °C. Llevar gorra, gafas de sol, bloqueador, ropa ligera y un abrigo para la noche."
+        },
+        {
+          "title": "Dificultad de los senderos",
+          "description": "Nivel moderado: terreno arcilloso, pedregoso y con desniveles. Se requiere calzado cerrado con buena tracción. No apto para personas con movilidad reducida sin acompañamiento previo."
+        },
+        {
+          "title": "Observación astronómica",
+          "description": "Sujeta a fase lunar y nubosidad. En luna llena se ajusta el horario y se prioriza el avistamiento de constelaciones y planetas."
+        },
+        {
+          "title": "Conectividad y logística",
+          "description": "Cobertura celular limitada dentro del desierto. Los traslados se coordinan con horarios fijos; se recomienda viajar en grupo y confirmar llegada a Neiva antes de las 2:00 p.m."
+        }
+      ],
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Llegada a Neiva y laberinto de Cusco",
+          "description": "Recepción en Neiva, traslado hacia el desierto e inmersión en el laberinto de arcilla durante el atardecer.",
+          "activities": [
+            "Recogida en aeropuerto Benito Salas (Neiva) o terminal de transportes",
+            "Traslado a Cusco con parada para hidratación",
+            "Check-in en posada rural y almuerzo libre",
+            "Recorrido guiado por el Laberinto de Cusco al atardecer"
+          ]
+        },
+        {
+          "day": 2,
+          "title": "Senderos, Los Hoyos y noche bajo las estrellas",
+          "description": "Caminata matutina por los paisajes más icónicos de la Tatacoa y sesión astronómica nocturna.",
+          "activities": [
+            "Desayuno incluido y salida temprana para evitar el calor",
+            "Sendero El Canto / Mirador del Cóndor y formaciones de Los Hoyos",
+            "Tarde libre o visita opcional a balneario de aguas termales",
+            "Cena libre y observación astronómica guiada con telescopio"
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Amanecer del desierto y regreso a Neiva",
+          "description": "Últimas vistas del paisaje y retorno coordinado a Neiva para su vuelo o conexión.",
+          "activities": [
+            "Amanecer en el mirador con café de origen",
+            "Desayuno incluido y check-out",
+            "Parada fotográfica en Villa de Oro",
+            "Traslado de regreso a Neiva y acompañamiento en terminal/aeropuerto"
+          ]
+        }
+      ],
+      "gallery": [
+        {
+          "url": "https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Dunas y formaciones desérticas bajo luz cálida"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Paisaje árido con estratos rocosos del desierto"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Vía Láctea y cielo estrellado sobre el desierto"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Estrellas y nebulosas visibles en la noche despejada"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+          "alt": "Sendero natural entre formaciones áridas"
+        }
+      ],
+      "paymentLink": "",
+      "featured": true,
+      "seoTitle": "Planes al Desierto de la Tatacoa Huila | 3 Días W Travel Global Group",
+      "seoDescription": "Planes al Desierto de la Tatacoa, Huila: senderos guiados, alojamiento, traslados desde Neiva y observación astronómica. Consulta precios por persona, tarifas grupales y fechas disponibles.",
+      "keywords": ["planes al Desierto de la Tatacoa Huila", "Tatacoa Huila paquete", "astronomía Tatacoa", "senderos Desierto de la Tatacoa"]
+    }
+  ],
+  "payment": {
+    "provider": "manual",
+    "depositPercent": 40,
+    "instructions": "El enlace de pago directo se habilita al configurar tu pasarela (Wompi, Mercado Pago o Stripe). Mientras tanto, usa 'Separar por WhatsApp' para recibir los datos de abono y confirmar la reserva."
+  }
+}
