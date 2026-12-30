@@ -1,0 +1,528 @@
+/**
+ * Motor de cotización, calendario accesible y generador de mensajes WhatsApp (ES Module).
+ */
+
+import { SITE_CONFIG } from "../data/destinations.js";
+import { TravelRepository } from "./services/repository.js";
+import { showToast, setButtonLoading } from "./ui.js";
+
+const QUOTE_STORAGE_KEY = "wtravel_quote_state_v1";
+
+const MONTHS_SHORT = [
+  "ene", "feb", "mar", "abr", "may", "jun",
+  "jul", "ago", "sep", "oct", "nov", "dic"
+];
+
+const MONTHS_LONG = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+];
+
+const WEEKDAYS_SHORT = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sa", "Do"];
+
+export function formatCOP(amount) {
+  const safe = Number.isFinite(Number(amount)) ? Math.round(Number(amount)) : 0;
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 0
+  }).format(safe);
+}
+
+export function formatDateES(isoDate) {
+  if (!isoDate || typeof isoDate !== "string") return "";
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  const year = Number(parts[0]);
+  const monthIdx = Number(parts[1]) - 1;
+  const day = Number(parts[2]);
+  if (!year || monthIdx < 0 || monthIdx > 11 || !day) return isoDate;
+  return `${day} ${MONTHS_SHORT[monthIdx]} ${year}`;
+}
+
+export function isDateAvailable(destination, isoDate) {
+  if (!destination || !Array.isArray(destination.availableDates)) return false;
+  return destination.availableDates.includes(isoDate);
+}
+
+export function calculateQuote(
+  destination,
+  { adults = 2, children = 0, date = "", depositPercent = SITE_CONFIG.payment.depositPercent } = {}
+) {
+  const errors = [];
+  const safeAdults = Math.max(0, Math.floor(Number(adults) || 0));
+  const safeChildren = Math.max(0, Math.floor(Number(children) || 0));
+  const totalTravelers = safeAdults + safeChildren;
+
+  if (!destination) {
+    return {
+      valid: false,
+      errors: ["Destino no encontrado."],
+      total: 0,
+      depositAmount: 0,
+      totalTravelers: 0
+    };
+  }
+
+  if (safeAdults < 1) {
+    errors.push("Debe viajar al menos 1 adulto.");
+  }
+
+  if (date && !isDateAvailable(destination, date)) {
+    errors.push("La fecha seleccionada no está disponible para este destino.");
+  }
+
+  if (!date) {
+    errors.push("Selecciona una fecha de salida disponible.");
+  }
+
+  const groupRule = destination.groupRate || null;
+  let groupDiscountApplied = false;
+  let unitAdultPrice = Number(destination.priceAdult) || 0;
+  let unitChildPrice =
+    destination.priceChild != null ? Number(destination.priceChild) : unitAdultPrice;
+
+  if (groupRule && groupRule.minTravelers > 0) {
+    const qualifyingCount =
+      groupRule.appliesTo === "adults" ? safeAdults : totalTravelers;
+    if (qualifyingCount >= groupRule.minTravelers) {
+      groupDiscountApplied = true;
+      unitAdultPrice = Number(groupRule.pricePerPerson);
+      if (groupRule.appliesTo === "all") {
+        unitChildPrice = Math.min(unitChildPrice, Number(groupRule.pricePerPerson));
+      }
+    }
+  }
+
+  const subtotalAdults = safeAdults * unitAdultPrice;
+  const subtotalChildren = safeChildren * unitChildPrice;
+  const total = subtotalAdults + subtotalChildren;
+  const pct = Math.min(100, Math.max(10, Number(depositPercent) || 40));
+  const depositAmount = Math.round((total * pct) / 100);
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    adults: safeAdults,
+    children: safeChildren,
+    totalTravelers,
+    date,
+    unitAdultPrice,
+    unitChildPrice,
+    groupDiscountApplied,
+    groupLabel: groupRule?.label || "",
+    subtotalAdults,
+    subtotalChildren,
+    total,
+    depositPercent: pct,
+    depositAmount
+  };
+}
+
+export function buildWhatsAppQuoteMessage({
+  destination,
+  date,
+  adults,
+  children = 0,
+  quote,
+  mode = "quote"
+}) {
+  const destName = destination?.name || "Plan de viaje";
+  const dateLabel = date ? formatDateES(date) : "Por definir";
+  const travelersText =
+    children > 0
+      ? `${adults} adulto(s) y ${children} niño(s)`
+      : `${adults} adulto(s)`;
+  const totalText = formatCOP(quote?.total || 0);
+  const depositText = formatCOP(quote?.depositAmount || 0);
+
+  const intro =
+    mode === "reserve"
+      ? `Hola W Travel Global Group, deseo separar/reservar el plan *${destName}*.`
+      : `Hola W Travel Global Group, solicito cotización para *${destName}*.`;
+
+  const lines = [
+    intro,
+    `- Fecha de salida: ${dateLabel}`,
+    `- Viajeros: ${travelersText}`,
+    `- Total estimado: ${totalText}`
+  ];
+
+  if (quote?.groupDiscountApplied) {
+    lines.push(`- Tarifa aplicada: ${quote.groupLabel}`);
+  }
+
+  if (mode === "reserve") {
+    lines.push(`- Abono sugerido (${quote?.depositPercent || 40}%): ${depositText}`);
+  }
+
+  lines.push("Quedo atento(a) para confirmar disponibilidad y pasos de pago.");
+  return lines.join("\n");
+}
+
+export function buildWhatsAppQuoteUrl({
+  whatsappNumber = SITE_CONFIG.brand.whatsapp,
+  destination,
+  date,
+  adults,
+  children = 0,
+  quote,
+  mode = "quote"
+}) {
+  const cleanPhone = String(whatsappNumber || "").replace(/[^\d]/g, "");
+  const message = buildWhatsAppQuoteMessage({
+    destination,
+    date,
+    adults,
+    children,
+    quote,
+    mode
+  });
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+/* Persistencia de la cotización en localStorage */
+function loadSavedQuote(destId, fallbackDate) {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(QUOTE_STORAGE_KEY) || "{}");
+    const saved = all[destId];
+    if (saved && typeof saved === "object") {
+      return {
+        date: saved.date || fallbackDate,
+        adults: Math.min(20, Math.max(1, Number(saved.adults) || 2)),
+        children: Math.min(12, Math.max(0, Number(saved.children) || 0))
+      };
+    }
+  } catch {
+    // Fallback silencioso
+  }
+  return { date: fallbackDate, adults: 2, children: 0 };
+}
+
+function saveQuoteState(destId, state) {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(QUOTE_STORAGE_KEY) || "{}");
+    all[destId] = state;
+    window.localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    // Fallback silencioso
+  }
+}
+
+/* Animación numérica suave de 300ms para el total */
+function animateCurrency(el, fromVal, toVal, durationMs = 300) {
+  if (!el) return;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || fromVal === toVal) {
+    el.textContent = formatCOP(toVal);
+    return;
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    const progress = Math.min(1, (now - start) / durationMs);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(fromVal + (toVal - fromVal) * eased);
+    el.textContent = formatCOP(current);
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      el.textContent = formatCOP(toVal);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* Calendario custom accesible (teclado + ARIA) */
+function mountAccessibleCalendar(container, destination, selectedDate, onSelect) {
+  if (!container) return;
+
+  const availableSet = new Set(destination.availableDates || []);
+  const sortedDates = [...availableSet].sort();
+  const initialIso = availableSet.has(selectedDate) ? selectedDate : sortedDates[0];
+  let viewYear = Number(initialIso.slice(0, 4));
+  let viewMonth = Number(initialIso.slice(5, 7)) - 1;
+  let currentSelected = initialIso;
+
+  function toIso(y, m, d) {
+    return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+
+  function renderCalendar() {
+    const firstDay = new Date(viewYear, viewMonth, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    const cells = [];
+    for (let i = 0; i < startOffset; i++) {
+      cells.push(`<span class="cal-day" aria-hidden="true"></span>`);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = toIso(viewYear, viewMonth, day);
+      const isAvail = availableSet.has(iso);
+      const isSel = iso === currentSelected;
+      const label = `${day} de ${MONTHS_LONG[viewMonth]} de ${viewYear}${isAvail ? ", disponible" : ", no disponible"}`;
+
+      if (isAvail) {
+        cells.push(
+          `<button type="button" class="cal-day cal-day--available${isSel ? " cal-day--selected" : ""}" data-cal-iso="${iso}" role="gridcell" aria-label="${label}" aria-selected="${isSel}">${day}</button>`
+        );
+      } else {
+        cells.push(
+          `<button type="button" class="cal-day" disabled aria-disabled="true" role="gridcell" aria-label="${label}">${day}</button>`
+        );
+      }
+    }
+
+    container.innerHTML = `
+      <div class="cal-widget">
+        <div class="cal-header">
+          <button type="button" class="cal-nav-btn" data-cal-nav="-1" aria-label="Mes anterior">&lsaquo;</button>
+          <span class="cal-month" aria-live="polite">${MONTHS_LONG[viewMonth]} ${viewYear}</span>
+          <button type="button" class="cal-nav-btn" data-cal-nav="1" aria-label="Mes siguiente">&rsaquo;</button>
+        </div>
+        <div class="cal-weekdays" role="row">
+          ${WEEKDAYS_SHORT.map((w) => `<span class="cal-weekday" role="columnheader">${w}</span>`).join("")}
+        </div>
+        <div class="cal-days" role="grid" aria-label="Fechas disponibles en ${MONTHS_LONG[viewMonth]} ${viewYear}">
+          ${cells.join("")}
+        </div>
+        <p class="cal-selected-label">Salida seleccionada: <strong>${formatDateES(currentSelected)}</strong></p>
+      </div>
+    `;
+  }
+
+  container.addEventListener("click", (e) => {
+    const navBtn = e.target.closest("[data-cal-nav]");
+    if (navBtn) {
+      const step = Number(navBtn.getAttribute("data-cal-nav"));
+      viewMonth += step;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+      return;
+    }
+
+    const dayBtn = e.target.closest("[data-cal-iso]");
+    if (dayBtn) {
+      currentSelected = dayBtn.getAttribute("data-cal-iso");
+      renderCalendar();
+      onSelect(currentSelected);
+    }
+  });
+
+  container.addEventListener("keydown", (e) => {
+    const keys = ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"];
+    if (!keys.includes(e.key)) return;
+    const availButtons = Array.from(container.querySelectorAll("[data-cal-iso]"));
+    const idx = availButtons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? (idx + 1) % availButtons.length
+        : (idx - 1 + availButtons.length) % availButtons.length;
+    availButtons[nextIdx]?.focus();
+  });
+
+  renderCalendar();
+}
+
+export function initQuoteWidget(destination, { onAddToCart } = {}) {
+  const root = document.querySelector("[data-quote-widget]");
+  if (!root || !destination) return;
+
+  const fallbackDate = destination.availableDates[0] || "";
+  const state = loadSavedQuote(destination.id, fallbackDate);
+  if (!isDateAvailable(destination, state.date)) {
+    state.date = fallbackDate;
+  }
+
+  let prevTotal = 0;
+  let prevDeposit = 0;
+
+  const calendarMount = root.querySelector("[data-quote-calendar]");
+  const adultsValEl = root.querySelector("[data-adults-value]");
+  const childrenValEl = root.querySelector("[data-children-value]");
+  const adultsDecBtn = root.querySelector('[data-stepper="adults:dec"]');
+  const childrenDecBtn = root.querySelector('[data-stepper="children:dec"]');
+  const summaryEl = root.querySelector("[data-quote-summary]");
+  const feedbackEl = root.querySelector("[data-quote-feedback]");
+  const waBtn = root.querySelector("[data-quote-whatsapp]");
+  const copyBtn = root.querySelector("[data-quote-copy]");
+  const addCartBtn = root.querySelector("[data-quote-add-cart]");
+  const reserveBtn = root.querySelector("[data-quote-reserve]");
+
+  function setFeedback(message, type = "") {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = message;
+    feedbackEl.className = `form-feedback${type ? ` form-feedback--${type}` : ""}`;
+  }
+
+  function render(animate = true) {
+    saveQuoteState(destination.id, state);
+    const quote = calculateQuote(destination, state);
+
+    if (adultsValEl) adultsValEl.textContent = String(state.adults);
+    if (childrenValEl) childrenValEl.textContent = String(state.children);
+    if (adultsDecBtn) adultsDecBtn.disabled = state.adults <= 1;
+    if (childrenDecBtn) childrenDecBtn.disabled = state.children <= 0;
+
+    if (summaryEl) {
+      const groupBadge = quote.groupDiscountApplied
+        ? `<div class="quote-summary__row quote-summary__row--badge"><span>${quote.groupLabel}</span><span>Aplicada</span></div>`
+        : "";
+      const childrenRow =
+        state.children > 0
+          ? `<div class="quote-summary__row"><span>${state.children} niño(s) × ${formatCOP(quote.unitChildPrice)}</span><span>${formatCOP(quote.subtotalChildren)}</span></div>`
+          : "";
+
+      summaryEl.innerHTML = `
+        ${groupBadge}
+        <div class="quote-summary__row">
+          <span>${state.adults} adulto(s) × ${formatCOP(quote.unitAdultPrice)}</span>
+          <span>${formatCOP(quote.subtotalAdults)}</span>
+        </div>
+        ${childrenRow}
+        <div class="quote-summary__total">
+          <span class="quote-summary__total-label">Total estimado</span>
+          <strong class="quote-summary__total-amount" data-quote-total-num>${formatCOP(prevTotal || quote.total)}</strong>
+        </div>
+        <p class="quote-summary__deposit">
+          Abono (${quote.depositPercent}%): <strong data-quote-deposit-num>${formatCOP(prevDeposit || quote.depositAmount)}</strong>
+        </p>
+      `;
+
+      const totalNumEl = summaryEl.querySelector("[data-quote-total-num]");
+      const depositNumEl = summaryEl.querySelector("[data-quote-deposit-num]");
+
+      if (animate && prevTotal > 0) {
+        animateCurrency(totalNumEl, prevTotal, quote.total, 300);
+        animateCurrency(depositNumEl, prevDeposit, quote.depositAmount, 300);
+      } else {
+        if (totalNumEl) totalNumEl.textContent = formatCOP(quote.total);
+        if (depositNumEl) depositNumEl.textContent = formatCOP(quote.depositAmount);
+      }
+
+      prevTotal = quote.total;
+      prevDeposit = quote.depositAmount;
+    }
+
+    if (waBtn) {
+      waBtn.href = buildWhatsAppQuoteUrl({
+        destination,
+        date: state.date,
+        adults: state.adults,
+        children: state.children,
+        quote,
+        mode: "quote"
+      });
+    }
+
+    return quote;
+  }
+
+  mountAccessibleCalendar(calendarMount, destination, state.date, (iso) => {
+    state.date = iso;
+    setFeedback("");
+    render(true);
+  });
+
+  root.querySelectorAll("[data-stepper]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [field, dir] = btn.getAttribute("data-stepper").split(":");
+      const delta = dir === "inc" ? 1 : -1;
+      if (field === "adults") {
+        state.adults = Math.min(20, Math.max(1, state.adults + delta));
+      } else if (field === "children") {
+        state.children = Math.min(12, Math.max(0, state.children + delta));
+      }
+      setFeedback("");
+      render(true);
+    });
+  });
+
+  copyBtn?.addEventListener("click", async () => {
+    const quote = calculateQuote(destination, state);
+    const msg = buildWhatsAppQuoteMessage({
+      destination,
+      date: state.date,
+      adults: state.adults,
+      children: state.children,
+      quote,
+      mode: "quote"
+    });
+    try {
+      await navigator.clipboard.writeText(msg);
+      showToast("Mensaje copiado al portapapeles");
+    } catch {
+      setFeedback("No se pudo copiar automáticamente; usa el botón de WhatsApp.", "error");
+    }
+  });
+
+  addCartBtn?.addEventListener("click", () => {
+    const quote = calculateQuote(destination, state);
+    if (!quote.valid) {
+      setFeedback(quote.errors[0], "error");
+      return;
+    }
+    if (typeof onAddToCart === "function") {
+      onAddToCart({
+        destinationId: destination.id,
+        date: state.date,
+        adults: state.adults,
+        children: state.children
+      });
+      showToast("Plan agregado al carrito");
+    }
+  });
+
+  reserveBtn?.addEventListener("click", async () => {
+    const quote = calculateQuote(destination, state);
+    if (!quote.valid) {
+      setFeedback(quote.errors[0], "error");
+      return;
+    }
+
+    setButtonLoading(reserveBtn, true, "Procesando…");
+
+    await TravelRepository.createReservationDraft({
+      source: "destination_page",
+      items: [{ destinationId: destination.id, ...state }],
+      total: quote.total,
+      depositAmount: quote.depositAmount
+    });
+
+    const payment = TravelRepository.resolvePaymentLink({
+      destination,
+      paymentMode: "deposit"
+    });
+
+    window.setTimeout(() => {
+      setButtonLoading(reserveBtn, false);
+      if (payment.url) {
+        window.open(payment.url, "_blank", "noopener,noreferrer");
+        showToast("Abriendo pasarela de pago");
+      } else {
+        const url = buildWhatsAppQuoteUrl({
+          destination,
+          date: state.date,
+          adults: state.adults,
+          children: state.children,
+          quote,
+          mode: "reserve"
+        });
+        window.open(url, "_blank", "noopener,noreferrer");
+        showToast("Reserva lista por WhatsApp");
+      }
+    }, 450);
+  });
+
+  render(false);
+}
