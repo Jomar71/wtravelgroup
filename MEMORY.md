@@ -5,6 +5,7 @@
 - Todo el copy y contenido en español (`lang="es-CO"`).
 - Páginas hechas a mano: `index.html`, `destino-rincon-del-mar.html`, `destino-tatacoa.html`; cada una carga `js/main.js` como módulo.
 - Tests con Node 22+ (`node --test tests/cotizador.test.mjs`). Sin lint/typecheck/formatter.
+- Rediseño 2027-01: escala tipográfica reducida (h1 máx 64px), botones/labels sentence case, nav escritorio desde 900px, menú móvil = drawer lateral claro con backdrop, cotizador = tarjeta clara con calendario/chips redondeados; `.wa-float` oculto <900px para no tapar el calendario.
 
 ## Decisiones importantes
 - **`data/destinations.js` es la fuente** de precios, fechas y `SITE_CONFIG` (marca/teléfonos/pago).
@@ -18,7 +19,7 @@
 
 ## Errores a evitar
 - **Contenido de destino duplicado**: summary, inclusiones, itinerario, galería y hero están como HTML estático en las páginas. Editar `data/destinations.js` solo actualiza el widget de cotización/checkout, **no** re-renderiza el copy. Actualizar ambos.
-- **Teléfonos/WhatsApp duplicados e inconsistentes**: `573136223071` en links HTML estáticos y `data/site.js`, vs `SITE_CONFIG.brand.whatsapp = "+573001234567"` usado por links generados por JS (cotización/carrito/contacto). Actualizar los **tres** sitios al cambiar contacto.
+- **Teléfonos/WhatsApp duplicados**: `573136223071` unificado en links HTML estáticos, `data/site.js` y `SITE_CONFIG.brand.whatsapp` (links JS de cotización/carrito/contacto). Actualizar los **tres** sitios al cambiar contacto; el fijo `+57 601 555 0148` sigue siendo placeholder.
 - **Cambiar `SITE_URL`/dominio** exige editar a mano `<link rel="canonical">` y tags OpenGraph en los tres HTML, `sitemap.xml` y `robots.txt`.
 - **Tests con precios hardcodeados** (`1290000`, `890000`, `3470000`, `690000`) y `availableDates[0]`. Cambiar tarifas/fechas en `data/destinations.js` rompe `tests/cotizador.test.mjs`; actualizar expectativas a la par.
 - **No usar `file://`** para preview: los ES modules no cargan. Usar `python -m http.server 8080`.

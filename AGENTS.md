@@ -21,7 +21,7 @@ Static editorial site for W Travel Global Group (Colombian travel agency). Vanil
 ## Gotchas
 
 - Destination content (summary, inclusions, itinerary, gallery, hero) is duplicated as static HTML in the destination pages. Editing `data/destinations.js` updates the quote widget/checkout only — it does NOT re-render the page copy. Update both when changing destination details.
-- Phone/WhatsApp numbers are duplicated and currently inconsistent (`573136223071` in HTML static links and `data/site.js`, vs `SITE_CONFIG.brand.whatsapp = "+573001234567"` used by JS-generated quote/cart/contact links). Update all three places when changing contact info.
+- Phone/WhatsApp numbers are duplicated across static HTML links, `data/site.js` (social/floating button), and `SITE_CONFIG.brand.whatsapp` in `data/destinations.js` (JS-generated quote/cart/contact links); all now use `573136223071` (office landline still placeholder). Update all three places when changing contact info.
 - Changing `SITE_URL` / domain requires manual edits to `<link rel="canonical">` and OpenGraph tags in all three HTML files, `sitemap.xml`, and `robots.txt`.
 - Tests assert hardcoded fixture prices (`1290000`, `890000`, `3470000`, `690000`) and use `availableDates[0]`. Changing destination rates or dates in `data/destinations.js` breaks `tests/cotizador.test.mjs`; update test expectations alongside.
 - Payment links: empty `paymentLink`/`paymentLinkDeposit`/`defaultPaymentLink` intentionally make "Pagar"/"Reservar" fall back to a `wa.me` summary; setting them switches to opening the external gateway. Don't remove the fallback.

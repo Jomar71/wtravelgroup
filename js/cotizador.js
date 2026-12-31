@@ -239,13 +239,41 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
 
   const availableSet = new Set(destination.availableDates || []);
   const sortedDates = [...availableSet].sort();
-  const initialIso = availableSet.has(selectedDate) ? selectedDate : sortedDates[0];
+  const initialIso = availableSet.has(selectedDate) ? selectedDate : sortedDates[0] || "";
   let viewYear = Number(initialIso.slice(0, 4));
   let viewMonth = Number(initialIso.slice(5, 7)) - 1;
   let currentSelected = initialIso;
 
+  const monthKeys = [...new Set(sortedDates.map((iso) => iso.slice(0, 7)))];
+  const monthKey = () => `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}`;
+  const hasPrevMonth = () => monthKeys.some((key) => key < monthKey());
+  const hasNextMonth = () => monthKeys.some((key) => key > monthKey());
+
   function toIso(y, m, d) {
     return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  }
+
+  function shortDate(iso) {
+    const [y, m, d] = iso.split("-");
+    return `${Number(d)} ${MONTHS_SHORT[Number(m) - 1]} ${y}`;
+  }
+
+  function jumpMonth(direction) {
+    const current = monthKey();
+    const target = direction > 0
+      ? monthKeys.find((key) => key > current)
+      : [...monthKeys].reverse().find((key) => key < current);
+    if (!target) return;
+    viewYear = Number(target.slice(0, 4));
+    viewMonth = Number(target.slice(5, 7)) - 1;
+  }
+
+  function selectDate(iso) {
+    currentSelected = iso;
+    viewYear = Number(iso.slice(0, 4));
+    viewMonth = Number(iso.slice(5, 7)) - 1;
+    renderCalendar();
+    onSelect(iso);
   }
 
   function renderCalendar() {
@@ -275,12 +303,14 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
       }
     }
 
+    const monthHasAvailability = monthKeys.includes(monthKey());
+
     container.innerHTML = `
       <div class="cal-widget">
         <div class="cal-header">
-          <button type="button" class="cal-nav-btn" data-cal-nav="-1" aria-label="Mes anterior">&lsaquo;</button>
+          <button type="button" class="cal-nav-btn" data-cal-nav="-1" aria-label="Mes anterior con salidas disponibles" ${hasPrevMonth() ? "" : "disabled"}>&lsaquo;</button>
           <span class="cal-month" aria-live="polite">${MONTHS_LONG[viewMonth]} ${viewYear}</span>
-          <button type="button" class="cal-nav-btn" data-cal-nav="1" aria-label="Mes siguiente">&rsaquo;</button>
+          <button type="button" class="cal-nav-btn" data-cal-nav="1" aria-label="Mes siguiente con salidas disponibles" ${hasNextMonth() ? "" : "disabled"}>&rsaquo;</button>
         </div>
         <div class="cal-weekdays" role="row">
           ${WEEKDAYS_SHORT.map((w) => `<span class="cal-weekday" role="columnheader">${w}</span>`).join("")}
@@ -288,32 +318,40 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
         <div class="cal-days" role="grid" aria-label="Fechas disponibles en ${MONTHS_LONG[viewMonth]} ${viewYear}">
           ${cells.join("")}
         </div>
+        ${monthHasAvailability ? "" : `<p class="cal-hint">No hay salidas programadas en este mes.</p>`}
         <p class="cal-selected-label">Salida seleccionada: <strong>${formatDateES(currentSelected)}</strong></p>
+        <div class="cal-quick">
+          <span class="cal-quick__title">Próximas salidas (${sortedDates.length})</span>
+          <div class="cal-quick__list" role="group" aria-label="Seleccionar fecha de salida">
+            ${sortedDates
+              .map(
+                (iso) =>
+                  `<button type="button" class="cal-chip${iso === currentSelected ? " is-active" : ""}" data-cal-pick="${iso}" aria-pressed="${iso === currentSelected}">${shortDate(iso)}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
       </div>
     `;
   }
 
   container.addEventListener("click", (e) => {
     const navBtn = e.target.closest("[data-cal-nav]");
-    if (navBtn) {
-      const step = Number(navBtn.getAttribute("data-cal-nav"));
-      viewMonth += step;
-      if (viewMonth < 0) {
-        viewMonth = 11;
-        viewYear -= 1;
-      } else if (viewMonth > 11) {
-        viewMonth = 0;
-        viewYear += 1;
-      }
+    if (navBtn && !navBtn.disabled) {
+      jumpMonth(Number(navBtn.getAttribute("data-cal-nav")));
       renderCalendar();
+      return;
+    }
+
+    const pickBtn = e.target.closest("[data-cal-pick]");
+    if (pickBtn) {
+      selectDate(pickBtn.getAttribute("data-cal-pick"));
       return;
     }
 
     const dayBtn = e.target.closest("[data-cal-iso]");
     if (dayBtn) {
-      currentSelected = dayBtn.getAttribute("data-cal-iso");
-      renderCalendar();
-      onSelect(currentSelected);
+      selectDate(dayBtn.getAttribute("data-cal-iso"));
     }
   });
 

@@ -11,11 +11,11 @@ export const SITE_CONFIG = {
     name: "W Travel Global Group",
     legalName: "W Travel Global Group S.A.S.",
     slogan: "TU PUENTE HACIA EL MUNDO",
-    whatsapp: "+573001234567",
-    whatsappDisplay: "+57 300 123 4567",
+    whatsapp: "+573136223071",
+    whatsappDisplay: "+57 313 622 3071",
     phones: [
       { label: "Oficina principal · Bogotá", number: "+57 601 555 0148", href: "tel:+576015550148" },
-      { label: "Atención VIP · Móvil y WhatsApp", number: "+57 300 123 4567", href: "tel:+573001234567" }
+      { label: "Atención VIP · Móvil y WhatsApp", number: "+57 313 622 3071", href: "tel:+573136223071" }
     ],
     email: "hola@wtravelglobalgroup.com",
     address: "Bogotá, Colombia · Atención virtual y presencial con cita previa",
