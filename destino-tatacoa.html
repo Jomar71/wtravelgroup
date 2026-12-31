@@ -2,7 +2,8 @@
 <html lang="es-CO">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111110" />
   <title>Planes al Desierto de la Tatacoa, Huila (3 Días / 2 Noches) | W Travel Global Group</title>
   <meta name="description" content="Planes al Desierto de la Tatacoa, Huila para naturaleza y grupos: senderos guiados, alojamiento rural, traslados 4x4 desde Neiva, observación astronómica y condiciones del plan." />
   <meta name="robots" content="index, follow" />
@@ -24,9 +25,10 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231" />
+  <link rel="stylesheet" href="css/styles.css?v=20270101" />
 
   <script type="application/ld+json">
   {
@@ -57,7 +59,7 @@
     <div class="container site-header__inner">
       <a href="index.html" class="brand-link" aria-label="W Travel Global Group - Inicio">
         <img src="assets/img/logo-emblem.webp" alt="Emblema W Travel Global Group" class="brand-link__img" width="69" height="48" />
-        <span class="brand-link__title">W Travel Global Group</span>
+        <span class="brand-link__title" translate="no">W Travel Global Group</span>
       </a>
 
       <nav class="nav-desktop" aria-label="Navegación principal">
@@ -84,7 +86,7 @@
 
   <nav id="nav-mobile" class="nav-fullscreen" data-nav-mobile role="dialog" aria-modal="true" aria-label="Menú de navegación">
     <div class="nav-fullscreen__top">
-      <span class="brand-link__title">W Travel Global Group</span>
+      <span class="brand-link__title" translate="no">W Travel Global Group</span>
       <button type="button" class="icon-close" data-nav-close aria-label="Cerrar menú">&times;</button>
     </div>
     <ul class="nav-fullscreen__list">
@@ -96,7 +98,7 @@
     </ul>
     <div class="nav-fullscreen__meta">
       <div>Medellín, Colombia — +57 313 622 3071</div>
-      <div class="social-links social-links--mobile" data-social-links="mobile" aria-label="Redes sociales de W Travel Global Group"></div>
+      <div class="social-links social-links--mobile" data-social-links="mobile" role="group" aria-label="Redes sociales de W Travel Global Group"></div>
     </div>
   </nav>
 
@@ -268,19 +270,19 @@
             </div>
             <div class="conditions-list">
               <article class="condition-item">
-                <h4>Clima extremo</h4>
+                <h3>Clima extremo</h3>
                 <p>Días secos y soleados entre 28 °C y 38 °C; noches frescas entre 16 °C y 20 °C. Llevar gorra, gafas UV, bloqueador solar, ropa transpirable y chaqueta ligera para la noche.</p>
               </article>
               <article class="condition-item">
-                <h4>Dificultad de los senderos</h4>
+                <h3>Dificultad de los senderos</h3>
                 <p>Nivel moderado sobre terreno arcilloso, pedregoso y con desniveles. Es obligatorio calzado cerrado con buen agarre. No recomendado para movilidad reducida sin coordinación previa.</p>
               </article>
               <article class="condition-item">
-                <h4>Observación astronómica</h4>
+                <h3>Observación astronómica</h3>
                 <p>La observación con telescopio depende de la fase lunar y nubosidad. En noches de luna llena se ajusta el horario y se prioriza el avistamiento de planetas y constelaciones.</p>
               </article>
               <article class="condition-item">
-                <h4>Conectividad y logística</h4>
+                <h3>Conectividad y logística</h3>
                 <p>Señal celular intermitente dentro del desierto. Los traslados desde Neiva salen en horarios fijos; recomendamos llegar a Neiva antes de las 2:00 p.m.</p>
               </article>
             </div>
@@ -320,20 +322,20 @@
               <span class="form-label">Por adulto</span>
               <strong class="quote-panel__unit-price" data-dest-unit-price>$ 780.000</strong>
             </div>
-            <p class="quote-panel__rates">
+            <p class="quote-panel__rates" data-quote-rates>
               Niños (3–11): $ 520.000 / Grupos (6+ viajeros): $ 690.000 c/u
             </p>
           </div>
 
           <div class="form-field">
-            <span class="form-label">1. Elige fecha de salida</span>
-            <div data-quote-calendar></div>
+            <span class="form-label" id="quote-date-label">1. Elige fecha de salida</span>
+            <div data-quote-calendar role="group" aria-labelledby="quote-date-label"></div>
           </div>
 
           <div class="travelers-grid">
             <div>
-              <span class="form-label">Adultos</span>
-              <div class="stepper">
+              <span class="form-label" id="quote-adults-label">Adultos</span>
+              <div class="stepper" role="group" aria-labelledby="quote-adults-label">
                 <button type="button" class="stepper__btn" data-stepper="adults:dec" aria-label="Reducir número de adultos">−</button>
                 <span class="stepper__value" data-adults-value>2</span>
                 <button type="button" class="stepper__btn" data-stepper="adults:inc" aria-label="Aumentar número de adultos">+</button>
@@ -341,8 +343,8 @@
             </div>
 
             <div>
-              <span class="form-label">Niños (&lt; 12)</span>
-              <div class="stepper">
+              <span class="form-label" id="quote-children-label">Niños (&lt; 12)</span>
+              <div class="stepper" role="group" aria-labelledby="quote-children-label">
                 <button type="button" class="stepper__btn" data-stepper="children:dec" aria-label="Reducir número de niños">−</button>
                 <span class="stepper__value" data-children-value>0</span>
                 <button type="button" class="stepper__btn" data-stepper="children:inc" aria-label="Aumentar número de niños">+</button>
@@ -360,7 +362,7 @@
               Separar reserva
             </button>
             <div class="quote-actions__row">
-              <a href="#" class="btn btn--outline" data-quote-whatsapp target="_blank" rel="noopener noreferrer">
+              <a href="https://wa.me/573136223071" class="btn btn--outline" data-quote-whatsapp target="_blank" rel="noopener noreferrer">
                 WhatsApp
               </a>
               <button type="button" class="btn btn--outline" data-quote-copy>
@@ -380,7 +382,7 @@
       <div class="footer-grid">
         <div>
           <img src="assets/img/logo-oficial.webp" alt="Logo oficial W Travel Global Group" class="footer-logo" width="280" height="187" loading="lazy" />
-          <div class="social-links social-links--footer" data-social-links="footer" aria-label="Redes sociales de W Travel Global Group"></div>
+          <div class="social-links social-links--footer" data-social-links="footer" role="group" aria-label="Redes sociales de W Travel Global Group"></div>
         </div>
         <div>
           <h3 class="footer-title">Otros destinos</h3>
@@ -393,7 +395,6 @@
         <div>
           <h3 class="footer-title">Teléfonos oficiales</h3>
           <ul class="footer-links">
-            <li><a href="tel:+576015550148">+57 601 555 0148</a></li>
             <li><a href="tel:+573136223071">+57 313 622 3071</a></li>
             <li><a href="mailto:hola@wtravelglobalgroup.com">hola@wtravelglobalgroup.com</a></li>
           </ul>

@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111110" />
   <title>W Travel Global Group | Expediciones y Movilidad Global — Tu Puente Hacia el Mundo</title>
   <meta name="description"
     content="W Travel Global Group: agencia de viajes y expediciones de autor en Colombia. Turismo internacional, servicios migratorios, viajes ejecutivos y negocios sin fronteras." />
@@ -29,10 +30,11 @@
   <!-- Solo 2 familias vía Google Fonts con display=swap -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
 
-  <link rel="stylesheet" href="css/styles.css?v=20261231" />
+  <link rel="stylesheet" href="css/styles.css?v=20270101" />
 
   <script type="application/ld+json">
   {
@@ -43,8 +45,8 @@
     "slogan": "TU PUENTE HACIA EL MUNDO",
     "url": "https://wtravelglobalgroup.com/",
     "logo": "https://wtravelglobalgroup.com/assets/img/logo-oficial.webp",
-    "email": "vangroupsas@gmail.com",
-    "telephone": "+57 3136223071",
+    "email": "hola@wtravelglobalgroup.com",
+    "telephone": "+57 313 622 3071",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Medellín",
@@ -67,7 +69,7 @@
       <a href="index.html" class="brand-link" aria-label="W Travel Global Group - Inicio">
         <img src="assets/img/logo-emblem.webp" alt="Emblema W Travel Global Group" class="brand-link__img" width="69"
           height="48" />
-        <span class="brand-link__title">W Travel Global Group</span>
+        <span class="brand-link__title" translate="no">W Travel Global Group</span>
       </a>
 
       <nav class="nav-desktop" aria-label="Navegación principal">
@@ -97,7 +99,7 @@
   <nav id="nav-mobile" class="nav-fullscreen" data-nav-mobile role="dialog" aria-modal="true"
     aria-label="Menú de navegación">
     <div class="nav-fullscreen__top">
-      <span class="brand-link__title">W Travel Global Group</span>
+      <span class="brand-link__title" translate="no">W Travel Global Group</span>
       <button type="button" class="icon-close" data-nav-close aria-label="Cerrar menú">&times;</button>
     </div>
     <ul class="nav-fullscreen__list">
@@ -111,7 +113,7 @@
     </ul>
     <div class="nav-fullscreen__meta">
       <div>Medellín, Colombia — +57 313 6223071</div>
-      <div class="social-links social-links--mobile" data-social-links="mobile"
+      <div class="social-links social-links--mobile" data-social-links="mobile" role="group"
         aria-label="Redes sociales de W Travel Global Group"></div>
     </div>
   </nav>
@@ -368,15 +370,15 @@
             <ul class="contact-list">
               <li>
                 <span class="contact-list__label">Oficina principal, Medellín</span>
-                <a href="tel:+573136223071" class="contact-list__val">+57 313 6223071</a>
+                <a href="tel:+573136223071" class="contact-list__val">+57 313 622 3071</a>
               </li>
               <li>
                 <span class="contact-list__label">Móvil y WhatsApp oficial</span>
-                <a href="tel:+573136223071" class="contact-list__val">+57 313 6223071</a>
+                <a href="tel:+573136223071" class="contact-list__val">+57 313 622 3071</a>
               </li>
               <li>
                 <span class="contact-list__label">Correo electrónico</span>
-                <a href="mailto:vangroupsas@gmail.com" class="u-link accent-link">vangroupsas@gmail.com</a>
+                <a href="mailto:hola@wtravelglobalgroup.com" class="u-link accent-link">hola@wtravelglobalgroup.com</a>
               </li>
               <li>
                 <span class="contact-list__label">Horario de oficina</span>
@@ -389,12 +391,12 @@
                 <div class="form-field">
                   <label class="form-label" for="contact-name">Nombre completo *</label>
                   <input id="contact-name" name="name" type="text" class="form-control" required autocomplete="name"
-                    placeholder="Tu nombre y apellido" aria-describedby="err-name" />
+                    placeholder="Tu nombre y apellido…" aria-describedby="err-name" />
                   <span id="err-name" class="field-error" data-error-for="name" role="alert"></span>
                 </div>
                 <div class="form-field">
                   <label class="form-label" for="contact-phone">Teléfono / WhatsApp *</label>
-                  <input id="contact-phone" name="phone" type="tel" class="form-control" required autocomplete="tel"
+                  <input id="contact-phone" name="phone" type="tel" inputmode="tel" class="form-control" required autocomplete="tel"
                     placeholder="+57 300 000 0000" aria-describedby="err-phone" />
                   <span id="err-phone" class="field-error" data-error-for="phone" role="alert"></span>
                 </div>
@@ -404,7 +406,7 @@
                 <div class="form-field">
                   <label class="form-label" for="contact-email">Correo electrónico *</label>
                   <input id="contact-email" name="email" type="email" class="form-control" required autocomplete="email"
-                    placeholder="nombre@empresa.com" aria-describedby="err-email" />
+                    spellcheck="false" placeholder="nombre@empresa.com…" aria-describedby="err-email" />
                   <span id="err-email" class="field-error" data-error-for="email" role="alert"></span>
                 </div>
                 <div class="form-field">
@@ -423,7 +425,7 @@
               <div class="form-field">
                 <label class="form-label" for="contact-message">Detalles de tu solicitud *</label>
                 <textarea id="contact-message" name="message" rows="4" class="form-control" required
-                  placeholder="Fechas tentativas, número de viajeros o asesoría requerida..."
+                  placeholder="Fechas tentativas, número de viajeros o asesoría requerida…"
                   aria-describedby="err-message"></textarea>
                 <span id="err-message" class="field-error" data-error-for="message" role="alert"></span>
               </div>
@@ -448,7 +450,7 @@
         <div>
           <img src="assets/img/logo-oficial.webp" alt="Logo oficial W Travel Global Group" class="footer-logo"
             width="280" height="187" loading="lazy" />
-          <div class="social-links social-links--footer" data-social-links="footer"
+          <div class="social-links social-links--footer" data-social-links="footer" role="group"
             aria-label="Redes sociales de W Travel Global Group"></div>
         </div>
 
@@ -467,7 +469,7 @@
           <ul class="footer-links">
             <li><a href="tel:+573136223071">+57 313 622 3071</a></li>
             <li><a href="tel:+573136223071">+57 313 622 3071</a></li>
-            <li><a href="mailto:vangroupsas@gmail.com">vangroupsas@gmail.com</a></li>
+            <li><a href="mailto:hola@wtravelglobalgroup.com">hola@wtravelglobalgroup.com</a></li>
             <li><a href="https://wa.me/573136223071" target="_blank" rel="noopener noreferrer">WhatsApp directo</a></li>
           </ul>
         </div>

@@ -5,7 +5,7 @@
 import { SITE_CONFIG } from "../data/destinations.js";
 import { TravelRepository } from "./services/repository.js";
 import { calculateQuote, formatCOP, formatDateES } from "./cotizador.js";
-import { showToast, trapFocus, setButtonLoading } from "./ui.js";
+import { showToast, trapFocus, setButtonLoading, escapeHtml, setInertSiblings } from "./ui.js";
 
 const CART_STORAGE_KEY = "wtravel_cart_v1";
 
@@ -68,11 +68,22 @@ export function updateCartItem(key, { adults, children }) {
 }
 
 export function removeCartItem(key) {
-  const items = readCart().filter((item) => item.key !== key);
-  writeCart(items);
+  const items = readCart();
+  const removed = items.find((item) => item.key === key) || null;
+  if (!removed) return null;
+  writeCart(items.filter((item) => item.key !== key));
   dispatchCartChange();
-  showToast("Plan eliminado del carrito");
-  return items;
+  return removed;
+}
+
+export function restoreCartItem(item) {
+  if (!item) return;
+  const items = readCart();
+  if (!items.some((existing) => existing.key === item.key)) {
+    items.push(item);
+    writeCart(items);
+    dispatchCartChange();
+  }
 }
 
 function dispatchCartChange() {
@@ -139,6 +150,7 @@ export function buildCartWhatsAppUrl(summary, paymentMode = "deposit") {
 export function initCartDrawer() {
   let paymentMode = "deposit";
   let releaseTrap = null;
+  let releaseInert = null;
   let lastTrigger = null;
 
   const backdrop = document.createElement("div");
@@ -170,7 +182,8 @@ export function initCartDrawer() {
     drawer.classList.add("is-open");
     document.body.style.overflow = "hidden";
     releaseTrap = trapFocus(drawer);
-    closeBtn?.focus();
+    releaseInert = setInertSiblings([drawer, backdrop]);
+    requestAnimationFrame(() => closeBtn?.focus());
   }
 
   function closeDrawer() {
@@ -179,6 +192,8 @@ export function initCartDrawer() {
     document.body.style.overflow = "";
     releaseTrap?.();
     releaseTrap = null;
+    releaseInert?.();
+    releaseInert = null;
     lastTrigger?.focus?.();
   }
 
@@ -204,51 +219,53 @@ export function initCartDrawer() {
     }
 
     bodyEl.innerHTML = summary.items
-      .map(
-        (entry) => `
-        <article class="cart-item" data-cart-item="${entry.key}">
+      .map((entry) => {
+        const key = escapeHtml(entry.key);
+        const name = escapeHtml(entry.destination.name);
+        return `
+        <article class="cart-item" data-cart-item="${key}">
           <div class="cart-item__top">
             <div>
-              <h3 class="cart-item__title">${entry.destination.name}</h3>
-              <p class="cart-item__meta">Salida: ${formatDateES(entry.date)} / ${entry.destination.durationLabel}</p>
+              <h3 class="cart-item__title">${name}</h3>
+              <p class="cart-item__meta">Salida: ${escapeHtml(formatDateES(entry.date))} / ${escapeHtml(entry.destination.durationLabel)}</p>
             </div>
-            <button type="button" class="cart-item__remove" data-remove="${entry.key}" aria-label="Eliminar ${entry.destination.name}">Quitar</button>
+            <button type="button" class="cart-item__remove" data-remove="${key}" aria-label="Eliminar ${name}">Quitar</button>
           </div>
           <div class="cart-item__controls">
             <div>
               <span class="form-label">Adultos</span>
-              <div class="stepper">
-                <button type="button" class="stepper__btn" data-qty="${entry.key}:adults:dec" ${entry.adults <= 1 ? "disabled" : ""} aria-label="Reducir adultos">−</button>
+              <div class="stepper" role="group" aria-label="Adultos para ${name}">
+                <button type="button" class="stepper__btn" data-qty="${key}:adults:dec" ${entry.adults <= 1 ? "disabled" : ""} aria-label="Reducir adultos">−</button>
                 <span class="stepper__value">${entry.adults}</span>
-                <button type="button" class="stepper__btn" data-qty="${entry.key}:adults:inc" aria-label="Aumentar adultos">+</button>
+                <button type="button" class="stepper__btn" data-qty="${key}:adults:inc" aria-label="Aumentar adultos">+</button>
               </div>
             </div>
             <div>
               <span class="form-label">Niños</span>
-              <div class="stepper">
-                <button type="button" class="stepper__btn" data-qty="${entry.key}:children:dec" ${entry.children <= 0 ? "disabled" : ""} aria-label="Reducir niños">−</button>
+              <div class="stepper" role="group" aria-label="Niños para ${name}">
+                <button type="button" class="stepper__btn" data-qty="${key}:children:dec" ${entry.children <= 0 ? "disabled" : ""} aria-label="Reducir niños">−</button>
                 <span class="stepper__value">${entry.children}</span>
-                <button type="button" class="stepper__btn" data-qty="${entry.key}:children:inc" aria-label="Aumentar niños">+</button>
+                <button type="button" class="stepper__btn" data-qty="${key}:children:inc" aria-label="Aumentar niños">+</button>
               </div>
             </div>
           </div>
           <div class="cart-item__footer">
-            <span class="cart-item__meta">${entry.quote.groupDiscountApplied ? entry.quote.groupLabel : "Tarifa vigente"}</span>
+            <span class="cart-item__meta">${escapeHtml(entry.quote.groupDiscountApplied ? entry.quote.groupLabel : "Tarifa vigente")}</span>
             <strong class="cart-item__subtotal">${formatCOP(entry.quote.total)}</strong>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     const payable = paymentMode === "deposit" ? summary.depositAmount : summary.total;
 
     footerEl.innerHTML = `
       <div class="pay-mode" role="group" aria-label="Modalidad de pago">
-        <button type="button" class="pay-mode__btn${paymentMode === "deposit" ? " is-active" : ""}" data-pay-mode="deposit">
+        <button type="button" class="pay-mode__btn${paymentMode === "deposit" ? " is-active" : ""}" data-pay-mode="deposit" aria-pressed="${paymentMode === "deposit"}">
           Abono ${summary.depositPercent}%
         </button>
-        <button type="button" class="pay-mode__btn${paymentMode === "full" ? " is-active" : ""}" data-pay-mode="full">
+        <button type="button" class="pay-mode__btn${paymentMode === "full" ? " is-active" : ""}" data-pay-mode="full" aria-pressed="${paymentMode === "full"}">
           Pago total 100%
         </button>
       </div>
@@ -258,7 +275,7 @@ export function initCartDrawer() {
       </div>
       <div class="quote-summary__row">
         <strong>A pagar ahora</strong>
-        <strong style="color: var(--ink); font-family: var(--font-serif); font-size: 1.35rem;">${formatCOP(payable)}</strong>
+        <strong class="cart-drawer__payable">${formatCOP(payable)}</strong>
       </div>
       <button type="button" class="btn btn--ink btn--block" data-cart-checkout>
         Pagar
@@ -272,6 +289,7 @@ export function initCartDrawer() {
       btn.addEventListener("click", () => {
         paymentMode = btn.getAttribute("data-pay-mode");
         renderCart();
+        footerEl.querySelector(`[data-pay-mode="${paymentMode}"]`)?.focus();
       });
     });
 
@@ -318,17 +336,30 @@ export function initCartDrawer() {
   bodyEl.addEventListener("click", (e) => {
     const removeBtn = e.target.closest("[data-remove]");
     if (removeBtn) {
-      removeCartItem(removeBtn.getAttribute("data-remove"));
+      const removed = removeCartItem(removeBtn.getAttribute("data-remove"));
+      if (removed) {
+        showToast("Plan eliminado del carrito", 6000, {
+          label: "Deshacer",
+          onClick: () => restoreCartItem(removed)
+        });
+      }
+      const nextRemove = bodyEl.querySelector("[data-remove]");
+      if (nextRemove) nextRemove.focus();
+      else closeBtn?.focus();
       return;
     }
 
     const qtyBtn = e.target.closest("[data-qty]");
     if (qtyBtn) {
-      const [key, field, dir] = qtyBtn.getAttribute("data-qty").split(":");
+      const qtyId = qtyBtn.getAttribute("data-qty");
+      const [key, field, dir] = qtyId.split(":");
       const item = readCart().find((i) => i.key === key);
       if (!item) return;
       const delta = dir === "inc" ? 1 : -1;
       updateCartItem(key, { [field]: item[field] + delta });
+      const sameBtn = bodyEl.querySelector(`[data-qty="${qtyId}"]:not(:disabled)`);
+      const fallbackBtn = bodyEl.querySelector(`[data-qty^="${key}:${field}:"]:not(:disabled)`);
+      (sameBtn || fallbackBtn)?.focus();
     }
   });
 

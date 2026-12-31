@@ -9,7 +9,7 @@ import { SITE_DATA } from "../data/site.js";
 import { TravelRepository } from "./services/repository.js";
 import { formatCOP, initQuoteWidget } from "./cotizador.js";
 import { addToCart, initCartDrawer } from "./carrito.js";
-import { showToast, trapFocus } from "./ui.js";
+import { showToast, trapFocus, setInertSiblings } from "./ui.js";
 
 function initMobileNav() {
   const toggle = document.querySelector("[data-nav-toggle]");
@@ -18,13 +18,15 @@ function initMobileNav() {
   if (!toggle || !menu) return;
 
   let releaseTrap = null;
+  let releaseInert = null;
 
   function openMenu() {
     menu.classList.add("is-open");
     toggle.setAttribute("aria-expanded", "true");
     document.body.style.overflow = "hidden";
     releaseTrap = trapFocus(menu);
-    closeBtn?.focus();
+    releaseInert = setInertSiblings(menu);
+    requestAnimationFrame(() => closeBtn?.focus());
   }
 
   function closeMenu() {
@@ -34,6 +36,8 @@ function initMobileNav() {
     document.body.style.overflow = "";
     releaseTrap?.();
     releaseTrap = null;
+    releaseInert?.();
+    releaseInert = null;
     toggle.focus();
   }
 
@@ -124,7 +128,7 @@ function initLightbox() {
   modal.innerHTML = `
     <button type="button" class="icon-close lightbox__close" data-lightbox-close aria-label="Cerrar imagen">&times;</button>
     <figure class="lightbox__figure">
-      <img class="lightbox__img" src="" alt="" />
+      <img class="lightbox__img" src="" alt="" width="1200" height="800" decoding="async" />
       <figcaption class="lightbox__caption"></figcaption>
     </figure>
   `;
@@ -134,10 +138,16 @@ function initLightbox() {
   const capEl = modal.querySelector(".lightbox__caption");
   const closeBtn = modal.querySelector("[data-lightbox-close]");
   let lastTrigger = null;
+  let releaseTrap = null;
+  let releaseInert = null;
 
   function close() {
     modal.classList.remove("is-open");
     document.body.style.overflow = "";
+    releaseTrap?.();
+    releaseTrap = null;
+    releaseInert?.();
+    releaseInert = null;
     lastTrigger?.focus?.();
   }
 
@@ -145,11 +155,18 @@ function initLightbox() {
     btn.addEventListener("click", () => {
       lastTrigger = btn;
       imgEl.src = btn.getAttribute("data-gallery-img") || "";
+      const thumb = btn.querySelector("img");
+      if (thumb && thumb.naturalWidth && thumb.naturalHeight) {
+        imgEl.width = thumb.naturalWidth;
+        imgEl.height = thumb.naturalHeight;
+      }
       const alt = btn.getAttribute("data-gallery-alt") || "";
       imgEl.alt = alt;
       capEl.textContent = alt;
       modal.classList.add("is-open");
       document.body.style.overflow = "hidden";
+      releaseTrap = trapFocus(modal);
+      releaseInert = setInertSiblings(modal);
       closeBtn.focus();
     });
   });
@@ -180,6 +197,20 @@ function initContactForm() {
     ["name", "phone", "email", "message"].forEach((f) => setFieldError(f, ""));
     if (feedback) feedback.textContent = "";
   }
+
+  let isDirty = false;
+  let submitted = false;
+  form.addEventListener("input", () => {
+    isDirty = true;
+  });
+
+  function handleBeforeUnload(e) {
+    if (isDirty && !submitted) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  }
+  window.addEventListener("beforeunload", handleBeforeUnload);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -248,6 +279,9 @@ function initContactForm() {
     }
 
     showToast("Solicitud enviada");
+    submitted = true;
+    isDirty = false;
+    window.removeEventListener("beforeunload", handleBeforeUnload);
     form.reset();
   });
 }
@@ -305,11 +339,22 @@ function initSocialLinks() {
   waFloat.setAttribute("aria-label", `WhatsApp de ${SITE_DATA.brandName}`);
   waFloat.innerHTML = SOCIAL_ICONS.whatsapp;
 
+  let waTicking = false;
   function toggleWaFloat() {
     waFloat.classList.toggle("is-visible", window.scrollY >= 300);
+    waTicking = false;
   }
 
-  window.addEventListener("scroll", toggleWaFloat, { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!waTicking) {
+        waTicking = true;
+        requestAnimationFrame(toggleWaFloat);
+      }
+    },
+    { passive: true }
+  );
   toggleWaFloat();
 }
 

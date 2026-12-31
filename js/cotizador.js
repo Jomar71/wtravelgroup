@@ -4,21 +4,39 @@
 
 import { SITE_CONFIG } from "../data/destinations.js";
 import { TravelRepository } from "./services/repository.js";
-import { showToast, setButtonLoading } from "./ui.js";
+import { showToast, setButtonLoading, escapeHtml } from "./ui.js";
 
 const QUOTE_STORAGE_KEY = "wtravel_quote_state_v1";
 
-const MONTHS_SHORT = [
-  "ene", "feb", "mar", "abr", "may", "jun",
-  "jul", "ago", "sep", "oct", "nov", "dic"
-];
+const DATE_FORMATTER = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric",
+  month: "short",
+  year: "numeric"
+});
+const MONTH_FORMATTER = new Intl.DateTimeFormat("es-CO", { month: "long" });
+const WEEKDAY_FORMATTER = new Intl.DateTimeFormat("es-CO", { weekday: "short" });
 
-const MONTHS_LONG = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
-];
+function parseIsoDate(isoDate) {
+  if (!isoDate || typeof isoDate !== "string") return null;
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return null;
+  const year = Number(parts[0]);
+  const monthIdx = Number(parts[1]) - 1;
+  const day = Number(parts[2]);
+  if (!year || monthIdx < 0 || monthIdx > 11 || !day) return null;
+  const date = new Date(year, monthIdx, day);
+  if (Number.isNaN(date.getTime())) return null;
+  return date;
+}
 
-const WEEKDAYS_SHORT = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sa", "Do"];
+function monthName(monthIdx) {
+  return MONTH_FORMATTER.format(new Date(2020, monthIdx, 1));
+}
+
+const WEEKDAYS_SHORT = Array.from({ length: 7 }, (_, i) => {
+  const label = WEEKDAY_FORMATTER.format(new Date(2021, 0, 4 + i));
+  return label.charAt(0).toUpperCase() + label.slice(1, 2);
+});
 
 export function formatCOP(amount) {
   const safe = Number.isFinite(Number(amount)) ? Math.round(Number(amount)) : 0;
@@ -31,13 +49,13 @@ export function formatCOP(amount) {
 
 export function formatDateES(isoDate) {
   if (!isoDate || typeof isoDate !== "string") return "";
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) return isoDate;
-  const year = Number(parts[0]);
-  const monthIdx = Number(parts[1]) - 1;
-  const day = Number(parts[2]);
-  if (!year || monthIdx < 0 || monthIdx > 11 || !day) return isoDate;
-  return `${day} ${MONTHS_SHORT[monthIdx]} ${year}`;
+  const date = parseIsoDate(isoDate);
+  if (!date) return isoDate;
+  const parts = DATE_FORMATTER.formatToParts(date);
+  const day = parts.find((p) => p.type === "day")?.value || "";
+  const month = (parts.find((p) => p.type === "month")?.value || "").replace(".", "");
+  const year = parts.find((p) => p.type === "year")?.value || "";
+  return `${day} ${month} ${year}`.trim();
 }
 
 export function isDateAvailable(destination, isoDate) {
@@ -65,7 +83,7 @@ export function calculateQuote(
   }
 
   if (safeAdults < 1) {
-    errors.push("Debe viajar al menos 1 adulto.");
+    errors.push("Debes viajar con al menos 1 adulto.");
   }
 
   if (date && !isDateAvailable(destination, date)) {
@@ -240,8 +258,9 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
   const availableSet = new Set(destination.availableDates || []);
   const sortedDates = [...availableSet].sort();
   const initialIso = availableSet.has(selectedDate) ? selectedDate : sortedDates[0] || "";
-  let viewYear = Number(initialIso.slice(0, 4));
-  let viewMonth = Number(initialIso.slice(5, 7)) - 1;
+  const now = new Date();
+  let viewYear = initialIso ? Number(initialIso.slice(0, 4)) : now.getFullYear();
+  let viewMonth = initialIso ? Number(initialIso.slice(5, 7)) - 1 : now.getMonth();
   let currentSelected = initialIso;
 
   const monthKeys = [...new Set(sortedDates.map((iso) => iso.slice(0, 7)))];
@@ -251,11 +270,6 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
 
   function toIso(y, m, d) {
     return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  }
-
-  function shortDate(iso) {
-    const [y, m, d] = iso.split("-");
-    return `${Number(d)} ${MONTHS_SHORT[Number(m) - 1]} ${y}`;
   }
 
   function jumpMonth(direction) {
@@ -268,39 +282,54 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
     viewMonth = Number(target.slice(5, 7)) - 1;
   }
 
-  function selectDate(iso) {
+  function selectDate(iso, origin = "day") {
     currentSelected = iso;
     viewYear = Number(iso.slice(0, 4));
     viewMonth = Number(iso.slice(5, 7)) - 1;
     renderCalendar();
+    const selector =
+      origin === "chip" ? `[data-cal-pick="${iso}"]` : `[data-cal-iso="${iso}"]`;
+    container.querySelector(selector)?.focus();
     onSelect(iso);
   }
 
   function renderCalendar() {
+    if (!sortedDates.length) {
+      container.innerHTML = `
+        <div class="cal-widget">
+          <p class="cal-hint">No hay salidas programadas por el momento. Escríbenos por WhatsApp para diseñar tu viaje a medida.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const monthLabel = `${monthName(viewMonth)} ${viewYear}`;
     const firstDay = new Date(viewYear, viewMonth, 1);
     const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
     const cells = [];
     for (let i = 0; i < startOffset; i++) {
-      cells.push(`<span class="cal-day" aria-hidden="true"></span>`);
+      cells.push(`<div class="cal-cell" role="gridcell" aria-hidden="true"></div>`);
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
       const iso = toIso(viewYear, viewMonth, day);
       const isAvail = availableSet.has(iso);
       const isSel = iso === currentSelected;
-      const label = `${day} de ${MONTHS_LONG[viewMonth]} de ${viewYear}${isAvail ? ", disponible" : ", no disponible"}`;
+      const label = `${day} de ${monthName(viewMonth)} de ${viewYear}${isAvail ? ", disponible" : ", no disponible"}`;
+      const button = isAvail
+        ? `<button type="button" class="cal-day cal-day--available${isSel ? " cal-day--selected" : ""}" data-cal-iso="${iso}" aria-label="${label}" aria-pressed="${isSel}">${day}</button>`
+        : `<button type="button" class="cal-day" disabled aria-disabled="true" aria-label="${label}">${day}</button>`;
 
-      if (isAvail) {
-        cells.push(
-          `<button type="button" class="cal-day cal-day--available${isSel ? " cal-day--selected" : ""}" data-cal-iso="${iso}" role="gridcell" aria-label="${label}" aria-selected="${isSel}">${day}</button>`
-        );
-      } else {
-        cells.push(
-          `<button type="button" class="cal-day" disabled aria-disabled="true" role="gridcell" aria-label="${label}">${day}</button>`
-        );
-      }
+      cells.push(
+        `<div class="cal-cell" role="gridcell" aria-selected="${isSel}">${button}</div>`
+      );
+    }
+
+    const rows = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      rows.push(`<div class="cal-row" role="row">${cells.slice(i, i + 7).join("")}</div>`);
     }
 
     const monthHasAvailability = monthKeys.includes(monthKey());
@@ -309,24 +338,24 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
       <div class="cal-widget">
         <div class="cal-header">
           <button type="button" class="cal-nav-btn" data-cal-nav="-1" aria-label="Mes anterior con salidas disponibles" ${hasPrevMonth() ? "" : "disabled"}>&lsaquo;</button>
-          <span class="cal-month" aria-live="polite">${MONTHS_LONG[viewMonth]} ${viewYear}</span>
+          <span class="cal-month" aria-live="polite">${monthLabel}</span>
           <button type="button" class="cal-nav-btn" data-cal-nav="1" aria-label="Mes siguiente con salidas disponibles" ${hasNextMonth() ? "" : "disabled"}>&rsaquo;</button>
         </div>
-        <div class="cal-weekdays" role="row">
-          ${WEEKDAYS_SHORT.map((w) => `<span class="cal-weekday" role="columnheader">${w}</span>`).join("")}
-        </div>
-        <div class="cal-days" role="grid" aria-label="Fechas disponibles en ${MONTHS_LONG[viewMonth]} ${viewYear}">
-          ${cells.join("")}
+        <div class="cal-grid" role="grid" aria-label="Fechas disponibles en ${monthLabel}">
+          <div class="cal-row" role="row">
+            ${WEEKDAYS_SHORT.map((w) => `<span class="cal-weekday" role="columnheader">${w}</span>`).join("")}
+          </div>
+          ${rows.join("")}
         </div>
         ${monthHasAvailability ? "" : `<p class="cal-hint">No hay salidas programadas en este mes.</p>`}
-        <p class="cal-selected-label">Salida seleccionada: <strong>${formatDateES(currentSelected)}</strong></p>
+        <p class="cal-selected-label" aria-live="polite">Salida seleccionada: <strong>${formatDateES(currentSelected) || "Por definir"}</strong></p>
         <div class="cal-quick">
           <span class="cal-quick__title">Próximas salidas (${sortedDates.length})</span>
           <div class="cal-quick__list" role="group" aria-label="Seleccionar fecha de salida">
             ${sortedDates
               .map(
                 (iso) =>
-                  `<button type="button" class="cal-chip${iso === currentSelected ? " is-active" : ""}" data-cal-pick="${iso}" aria-pressed="${iso === currentSelected}">${shortDate(iso)}</button>`
+                  `<button type="button" class="cal-chip${iso === currentSelected ? " is-active" : ""}" data-cal-pick="${iso}" aria-pressed="${iso === currentSelected}">${formatDateES(iso)}</button>`
               )
               .join("")}
           </div>
@@ -338,20 +367,26 @@ function mountAccessibleCalendar(container, destination, selectedDate, onSelect)
   container.addEventListener("click", (e) => {
     const navBtn = e.target.closest("[data-cal-nav]");
     if (navBtn && !navBtn.disabled) {
-      jumpMonth(Number(navBtn.getAttribute("data-cal-nav")));
+      const direction = Number(navBtn.getAttribute("data-cal-nav"));
+      jumpMonth(direction);
       renderCalendar();
+      const nextFocus =
+        container.querySelector(`[data-cal-nav="${direction}"]:not(:disabled)`) ||
+        container.querySelector("[data-cal-iso]") ||
+        container.querySelector(`[data-cal-nav="${-direction}"]:not(:disabled)`);
+      nextFocus?.focus();
       return;
     }
 
     const pickBtn = e.target.closest("[data-cal-pick]");
     if (pickBtn) {
-      selectDate(pickBtn.getAttribute("data-cal-pick"));
+      selectDate(pickBtn.getAttribute("data-cal-pick"), "chip");
       return;
     }
 
     const dayBtn = e.target.closest("[data-cal-iso]");
     if (dayBtn) {
-      selectDate(dayBtn.getAttribute("data-cal-iso"));
+      selectDate(dayBtn.getAttribute("data-cal-iso"), "day");
     }
   });
 
@@ -396,6 +431,19 @@ export function initQuoteWidget(destination, { onAddToCart } = {}) {
   const copyBtn = root.querySelector("[data-quote-copy]");
   const addCartBtn = root.querySelector("[data-quote-add-cart]");
   const reserveBtn = root.querySelector("[data-quote-reserve]");
+  const ratesEl = root.querySelector("[data-quote-rates]");
+
+  if (ratesEl) {
+    const rateParts = [];
+    if (destination.priceChild != null) {
+      const childLabel = destination.childMaxAge != null ? `3–${destination.childMaxAge}` : "niños";
+      rateParts.push(`Niños (${childLabel}): ${formatCOP(destination.priceChild)}`);
+    }
+    if (destination.groupRate?.pricePerPerson) {
+      rateParts.push(`${destination.groupRate.label}: ${formatCOP(destination.groupRate.pricePerPerson)} c/u`);
+    }
+    ratesEl.textContent = rateParts.join(" / ");
+  }
 
   function setFeedback(message, type = "") {
     if (!feedbackEl) return;
@@ -414,7 +462,7 @@ export function initQuoteWidget(destination, { onAddToCart } = {}) {
 
     if (summaryEl) {
       const groupBadge = quote.groupDiscountApplied
-        ? `<div class="quote-summary__row quote-summary__row--badge"><span>${quote.groupLabel}</span><span>Aplicada</span></div>`
+        ? `<div class="quote-summary__row quote-summary__row--badge"><span>${escapeHtml(quote.groupLabel)}</span><span>Aplicada</span></div>`
         : "";
       const childrenRow =
         state.children > 0
