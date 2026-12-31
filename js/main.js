@@ -88,6 +88,7 @@ function initHeroScrollFallback() {
 }
 
 function initScrollObservers() {
+  document.documentElement.classList.add("js-ready");
   const nodes = document.querySelectorAll(".js-reveal, .js-photo-zoom");
   if (!nodes.length) return;
 
