@@ -14,11 +14,11 @@ export const SITE_CONFIG = {
     whatsapp: "+573136223071",
     whatsappDisplay: "+57 313 622 3071",
     phones: [
-      { label: "Oficina principal · Bogotá", number: "+57 601 555 0148", href: "tel:+576015550148" },
+      { label: "Oficina principal · Medellín", number: "+57 601 555 0148", href: "tel:+576015550148" },
       { label: "Atención VIP · Móvil y WhatsApp", number: "+57 313 622 3071", href: "tel:+573136223071" }
     ],
     email: "hola@wtravelglobalgroup.com",
-    address: "Bogotá, Colombia · Atención virtual y presencial con cita previa",
+    address: "Medellín, Colombia · Atención virtual y presencial con cita previa",
     hours: "Lunes a sábado, 8:30 a.m. – 6:30 p.m. (COT)"
   },
   payment: {

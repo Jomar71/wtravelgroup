@@ -5,7 +5,7 @@
 - Todo el copy y contenido en español (`lang="es-CO"`).
 - Páginas hechas a mano: `index.html`, `destino-rincon-del-mar.html`, `destino-tatacoa.html`; cada una carga `js/main.js` como módulo.
 - Tests con Node 22+ (`node --test tests/cotizador.test.mjs`). Sin lint/typecheck/formatter.
-- Rediseño 2027-01: escala tipográfica reducida (h1 máx 64px), botones/labels sentence case, nav escritorio desde 900px, menú móvil = drawer lateral claro con backdrop, cotizador = tarjeta clara con calendario/chips redondeados; `.wa-float` oculto <900px para no tapar el calendario.
+- Rediseño 2027-01: escala tipográfica reducida (h1 máx 64px), botones/labels sentence case, nav escritorio desde 900px, menú móvil = drawer lateral claro con backdrop, cotizador = tarjeta clara con calendario/chips redondeados; `.wa-float` oculto <900px para no tapar el calendario. La marca es de **Medellín, Colombia** (no Bogotá); CSS se enlaza con `?v=` para romper caché al desplegar.
 
 ## Decisiones importantes
 - **`data/destinations.js` es la fuente** de precios, fechas y `SITE_CONFIG` (marca/teléfonos/pago).
